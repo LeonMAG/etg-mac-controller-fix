@@ -1,0 +1,73 @@
+name: Bug report
+description: Something doesn't work with the mod installed.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a problem. Please write in English.
+        Before you start, check the [Troubleshooting](https://github.com/LeonMAG/etg-mac-controller-fix#troubleshooting) section of the README.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+      placeholder: |
+        In co-op, the second controller moves player 1 instead of player 2.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Connect two Pro Controllers over Bluetooth.
+        2. Start the game and start a co-op run.
+        3. Move the second controller's left stick.
+    validations:
+      required: true
+  - type: dropdown
+    id: controller
+    attributes:
+      label: Controller
+      multiple: true
+      options:
+        - Switch Pro Controller (Nintendo)
+        - Joy-Con
+        - Third-party Switch controller
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: connection
+    attributes:
+      label: Connection
+      options:
+        - Bluetooth
+        - USB cable
+        - Both tried
+    validations:
+      required: true
+  - type: textarea
+    id: diagnose
+    attributes:
+      label: Output of scripts/diagnose.sh
+      description: |
+        In the repository folder, run `scripts/diagnose.sh` and paste everything it prints.
+        It lists your Mac, the game, the mod, your controllers, your saved bindings and the mod's log lines. It changes nothing, and it hides your user name.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, a video, or things you already tried.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I ran `./install.sh` again after the last game update or file verification.
+          required: true
+        - label: I searched the existing issues for this problem.
+          required: true

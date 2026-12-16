@@ -1,0 +1,3 @@
+# Follow "source" lines relative to each script, so ShellCheck sees scripts/common.sh.
+source-path=SCRIPTDIR
+external-sources=true

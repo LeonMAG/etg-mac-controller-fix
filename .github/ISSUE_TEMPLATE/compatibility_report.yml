@@ -1,0 +1,70 @@
+name: Compatibility report
+description: Tell us whether the mod works on your setup, even if everything works.
+labels: ["compatibility"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The mod has been tested on one setup only, so every report helps, especially from Steam, Intel Macs, other macOS versions, Joy-Con and third-party controllers. Please write in English.
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Everything works
+        - Works, with some problems (describe them below)
+        - Doesn't work
+    validations:
+      required: true
+  - type: dropdown
+    id: store
+    attributes:
+      label: Where the game comes from
+      options:
+        - Epic Games Store
+        - Steam
+        - Other
+    validations:
+      required: true
+  - type: dropdown
+    id: controller
+    attributes:
+      label: Controller
+      multiple: true
+      options:
+        - Switch Pro Controller (Nintendo)
+        - Joy-Con (single)
+        - Joy-Con (pair)
+        - Third-party Switch controller
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: controller-model
+    attributes:
+      label: Controller model
+      description: For third-party or other controllers, the brand and model.
+  - type: checkboxes
+    id: tested
+    attributes:
+      label: What you tested
+      options:
+        - label: Menus (D-pad, A to confirm, B to go back)
+        - label: Moving, aiming, shooting, dodge rolling
+        - label: "+ to pause, − for the equipment menu"
+        - label: Button icons match the printed letters
+        - label: Rumble
+        - label: Co-op with two controllers, and the player lights
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything that didn't work, or worked differently than the README says.
+  - type: textarea
+    id: diagnose
+    attributes:
+      label: Output of scripts/diagnose.sh
+      description: |
+        In the repository folder, run `scripts/diagnose.sh` with your controller connected and paste everything it prints. It changes nothing, and it hides your user name.
+    validations:
+      required: true

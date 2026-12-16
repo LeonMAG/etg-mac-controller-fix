@@ -3,8 +3,8 @@
 # Usage: ./uninstall.sh [/path/to/EtG_OSX.app]
 set -euo pipefail
 
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-source "$ROOT/scripts/common.sh"
+# shellcheck source=scripts/common.sh
+source "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/scripts/common.sh"
 
 find_game "${1:-}"
 ensure_game_closed

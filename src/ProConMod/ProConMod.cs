@@ -11,7 +11,7 @@ namespace ProConMod
 {
     public static class Bootstrap
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.1.1";
 
         // Called by InControl.InputManager.SetupInternal (patched) every time InControl sets up.
         public static void Init()
@@ -216,8 +216,9 @@ namespace ProConMod
             ControllerSymbology = GameOptions.ControllerSymbology.Switch;
             // InControl sorts devices by SortOrder and co-op assigns players by position in
             // that list, so give every controller a distinct, stable value (equal values let
-            // the order change between sorts). 100+ keeps clear of Unity joystick numbers.
-            SortOrder = 100 + id;
+            // the order change between sorts). InControl uses 100 + joystick number for Unity
+            // devices and 1000 + handle for native ones; 500 + id collides with neither.
+            SortOrder = 500 + id;
 
             AddControl(InputControlType.LeftStickLeft, "Left Stick Left");
             AddControl(InputControlType.LeftStickRight, "Left Stick Right");

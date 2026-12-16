@@ -112,7 +112,15 @@ In co-op, the game gives each player a fixed controller slot: player 1 gets the 
 
 ## Troubleshooting
 
-The mod writes `[ProConMod]` lines to the game log. To see them, run:
+To check what the mod reads from your controllers without starting the game, run this from the repository folder:
+
+```bash
+scripts/probe.sh --installed --seconds 20
+```
+
+It lists the controllers it finds and prints every button you press and every stick movement for 20 seconds. Add `--lights` or `--rumble` to test the player lights or the rumble.
+
+The mod also writes `[ProConMod]` lines to the game log. To see them, run:
 
 ```bash
 grep ProConMod ~/Library/Logs/Unity/Player.log
@@ -122,20 +130,30 @@ A working setup shows lines like these:
 
 ```
 [ProConMod] Native bridge loaded.
-[ProConMod] Device manager registered.
+[ProConMod] Device manager registered (version 1.1.1).
 [ProConMod] Attached Switch Pro Controller #1
-[ProConMod] GameController sees 1 controller(s): [Pro Controller | Switch Pro Controller | ext=1]
+[ProConMod] GameController sees 1 controller(s): [Pro Controller | Switch Pro Controller | ext=1 haptics=1 battery=60%]
 ```
 
 - **No `[ProConMod]` lines at all:** the patch is not active. Usually the launcher has updated or verified the game. Run `./install.sh` again.
 - **"GameController sees 0 controller(s)":** the controller isn't connected. Check that it appears as connected in System Settings → Bluetooth.
-- **One action doesn't respond, for example Shoot:** check that player's custom controls. Controls you rebound before installing the mod, while the game still saw the controller as unknown, were saved for an "unknown controller" and don't apply to it now. Rebind the action, or choose a built-in preset.
+- **One action doesn't respond, for example Shoot:** check that player's custom controls. Controls you rebound before installing the mod, while the game still saw the controller as unknown, were saved for an "unknown controller" and don't apply to it now. Rebind the action, or choose a built-in preset. `scripts/devtools.sh bindings` lists every saved binding and flags these.
+
+Still stuck? [Open a bug report](https://github.com/LeonMAG/etg-mac-controller-fix/issues/new/choose) and paste the output of `scripts/diagnose.sh`. It collects everything above in one report and changes nothing.
 
 ## Tested with
 
 - Enter the Gungeon 2.1.9 (Epic Games Store), macOS 26.3, Apple M1 Pro, Switch Pro Controller over Bluetooth.
 
-Untested so far: the Steam version, Joy-Con, and Intel Macs. Reports are welcome.
+Untested so far: the Steam version, Joy-Con, and Intel Macs. If you try one of them, please send a [compatibility report](https://github.com/LeonMAG/etg-mac-controller-fix/issues/new/choose), whether it works or not.
+
+## Contributing
+
+Contributions are welcome, from compatibility reports to code. Start with [CONTRIBUTING.md](CONTRIBUTING.md). [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains how the mod works, and [docs/GAME-INTERNALS.md](docs/GAME-INTERNALS.md) collects what we know about the game's code.
+
+Working with an AI coding agent? [AGENTS.md](AGENTS.md) gives it the project's rules, commands and technical background. Claude Code, Codex, Copilot, Cursor and other agents pick it up automatically.
+
+Changes between versions are listed in [CHANGELOG.md](CHANGELOG.md). To report a security issue, see [SECURITY.md](SECURITY.md).
 
 ## Disclaimer
 
