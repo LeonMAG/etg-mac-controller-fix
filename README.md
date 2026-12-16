@@ -2,7 +2,12 @@
 
 Nintendo Switch Pro Controller support for **Enter the Gungeon on macOS**.
 
-On a modern Mac, the game sees the Switch Pro Controller but doesn't respond to any of its buttons or sticks. This mod fixes that: the controller works with both analog sticks and every button. The button letters also match what the game shows on screen.
+On a modern Mac, the game sees the Switch Pro Controller but doesn't respond to any of its buttons or sticks. This mod fixes that:
+
+- Both analog sticks and every button work, including + to pause and − for the equipment menu.
+- The button letters match what the game shows on screen.
+- Rumble works, separately on the left and right side.
+- Co-op works with two controllers, and each controller's player lights show which player it controls.
 
 ## Why the controller doesn't work
 
@@ -18,14 +23,15 @@ The mod has three parts:
 
 | Part | What it does |
 | --- | --- |
-| `ProConBridge.bundle` | A small native plugin (Objective-C, x86_64) that reads Nintendo controllers through Apple's GameController framework. |
+| `ProConBridge.bundle` | A small native plugin (Objective-C, x86_64) that reads Nintendo controllers through Apple's GameController framework. It also drives their rumble (Core Haptics) and player lights. |
 | `ProConMod.dll` | A C# assembly that registers an InControl device manager. It turns each Nintendo controller into a regular, known InControl controller with Switch button styling. |
-| Patched `Assembly-CSharp.dll` | Two small changes to the game's own code (see below), made by the installer on your copy of the game. |
+| Patched `Assembly-CSharp.dll` | Three small changes to the game's own code (see below), made by the installer on your copy of the game. |
 
-The patcher makes two changes to `Assembly-CSharp.dll`:
+The patcher makes three changes to `Assembly-CSharp.dll`:
 
 1. `InControl.InputManager.SetupInternal()` loads `ProConMod` at startup. It does this through reflection, so the game still starts normally if `ProConMod.dll` is missing.
 2. The game's Nintendo Switch button icons are swapped to follow the letters printed on the controller.
+3. The Switch icon set gets a − icon for the equipment menu button, which the game leaves blank.
 
 Other controllers, the keyboard and the mouse are not affected. The mod ignores every controller that isn't made by Nintendo.
 
@@ -83,10 +89,26 @@ Buttons follow the letters printed on the Nintendo controller.
 | Y | Y (Action 4) |
 | L / R | Left / right bumper |
 | ZL / ZR | Left / right trigger |
-| + / − | Start / back |
+| + | Start: pause |
+| − | Back: equipment menu |
 | Left / right stick, stick clicks, D-pad | Same |
 
 The on-screen letters match whether the game shows Xbox or Switch button icons. You choose the style with the **Controller Button Images** option in the game's options.
+
+What each button does depends on the controls preset chosen in the game's options, set separately for player 1 and player 2. Besides **Recommended** and **Custom**, the game has a built-in preset that swaps the bumpers and the triggers (`FLIPPED_TRIGGERS` in its files):
+
+| Action | Recommended | Flipped triggers |
+| --- | --- | --- |
+| Shoot | R | ZR |
+| Dodge roll | L or B | ZL or B |
+| Use item | ZR | R |
+| Map | ZL | L |
+
+Players used to Switch games usually prefer flipped triggers, with shoot on ZR.
+
+## Co-op
+
+In co-op, the game gives each player a fixed controller slot: player 1 gets the first one and player 2 the second. The **Controller Port** option and player 2 joining can change who gets which slot. The mod keeps the controller order stable, and each controller's player lights show the player it controls (player 1 or player 2).
 
 ## Troubleshooting
 
@@ -107,6 +129,7 @@ A working setup shows lines like these:
 
 - **No `[ProConMod]` lines at all:** the patch is not active. Usually the launcher has updated or verified the game. Run `./install.sh` again.
 - **"GameController sees 0 controller(s)":** the controller isn't connected. Check that it appears as connected in System Settings → Bluetooth.
+- **One action doesn't respond, for example Shoot:** check that player's custom controls. Controls you rebound before installing the mod, while the game still saw the controller as unknown, were saved for an "unknown controller" and don't apply to it now. Rebind the action, or choose a built-in preset.
 
 ## Tested with
 

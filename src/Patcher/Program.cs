@@ -1,10 +1,12 @@
 // Patcher for Enter the Gungeon's Assembly-CSharp.dll.
 //
-// It makes two small changes:
+// It makes three small changes:
 //  1. InControl.InputManager.SetupInternal() loads ProConMod.Bootstrap.Init() through
 //     reflection, so the game still starts normally if ProConMod.dll is missing.
 //  2. The Nintendo Switch button icons follow the letters printed on the controller
 //     (the game ships them by position, Xbox style).
+//  3. The Switch icon set gets a "-" icon for the Back button (equipment menu), which the
+//     game leaves blank.
 //
 // Usage:
 //   Patcher status <Assembly-CSharp.dll>         prints original | patched | unsupported
@@ -66,6 +68,20 @@ internal static class Program
         return ins.Count >= 2 && ins[ins.Count - 1].OpCode == OpCodes.Ret && ins[ins.Count - 2].OpCode == OpCodes.Ldc_I4_1;
     }
 
+    static bool GlyphSignatureOk(MethodDefinition glyphs) =>
+        glyphs.IsStatic && glyphs.Parameters.Count >= 2 &&
+        glyphs.Parameters[0].ParameterType.FullName == "InControl.InputControlType" &&
+        glyphs.Parameters[1].ParameterType.FullName == "GameOptions/ControllerSymbology";
+
+    static int EnumValue(ModuleDefinition module, string typeName, string nestedName, string field)
+    {
+        var type = module.GetType(typeName);
+        if (nestedName != null) type = type?.NestedTypes.FirstOrDefault(t => t.Name == nestedName);
+        var f = type?.Fields.FirstOrDefault(x => x.Name == field && x.HasConstant);
+        if (f == null) throw new InvalidOperationException($"{typeName}.{field} not found");
+        return Convert.ToInt32(f.Constant);
+    }
+
     static List<Instruction> GlyphStrings(MethodDefinition glyphs) =>
         glyphs.Body.Instructions.Where(i => i.OpCode == OpCodes.Ldstr && GlyphSwap.ContainsKey((string)i.Operand)).ToList();
 
@@ -75,7 +91,7 @@ internal static class Program
         var glyphs = GlyphMethod(module);
         if (setup == null || glyphs == null || !setup.HasBody || !glyphs.HasBody) return "unsupported";
         if (IsHooked(setup)) return "patched";
-        if (!HasExpectedTail(setup) || GlyphStrings(glyphs).Count != 4) return "unsupported";
+        if (!HasExpectedTail(setup) || !GlyphSignatureOk(glyphs) || GlyphStrings(glyphs).Count != 4) return "unsupported";
         return "original";
     }
 
@@ -96,13 +112,39 @@ internal static class Program
                 throw new InvalidOperationException($"{input} is {state}; expected an unmodified Assembly-CSharp.dll");
 
             AddHook(module, SetupMethod(module));
-            foreach (var i in GlyphStrings(GlyphMethod(module)))
+            var glyphs = GlyphMethod(module);
+            foreach (var i in GlyphStrings(glyphs))
                 i.Operand = GlyphSwap[(string)i.Operand];
+            AddBackGlyph(module, glyphs);
 
             asm.Write(output);
         }
         Console.WriteLine("patched " + output);
         return 0;
+    }
+
+    // Inserts at the start of GetControllerButtonSpriteName(control, symbology, ...):
+    //   if (control == InputControlType.Back && symbology == ControllerSymbology.Switch)
+    //       return "switch_minus";
+    static void AddBackGlyph(ModuleDefinition module, MethodDefinition glyphs)
+    {
+        int back = EnumValue(module, "InControl.InputControlType", null, "Back");
+        int switchSymbology = EnumValue(module, "GameOptions", "ControllerSymbology", "Switch");
+        var il = glyphs.Body.GetILProcessor();
+        var first = glyphs.Body.Instructions[0];
+        var code = new[]
+        {
+            il.Create(OpCodes.Ldarg_0),
+            il.Create(OpCodes.Ldc_I4, back),
+            il.Create(OpCodes.Bne_Un, first),
+            il.Create(OpCodes.Ldarg_1),
+            il.Create(OpCodes.Ldc_I4, switchSymbology),
+            il.Create(OpCodes.Bne_Un, first),
+            il.Create(OpCodes.Ldstr, "switch_minus"),
+            il.Create(OpCodes.Ret),
+        };
+        foreach (var instruction in code) il.InsertBefore(first, instruction);
+        glyphs.Body.MaxStackSize = Math.Max(glyphs.Body.MaxStackSize, 2);
     }
 
     // Inserts, before the final "ret" of SetupInternal:

@@ -20,7 +20,7 @@ mkdir -p "$BUILD/ProConBridge.bundle/Contents/MacOS"
 #    on Apple Silicon both run under Rosetta.
 info "Building ProConBridge.bundle"
 xcrun clang -arch x86_64 -mmacosx-version-min=11.3 -fobjc-arc -O2 -bundle \
-  -framework Foundation -framework GameController \
+  -framework Foundation -framework GameController -framework CoreHaptics \
   "$ROOT/src/ProConBridge/ProConBridge.m" \
   -o "$BUILD/ProConBridge.bundle/Contents/MacOS/ProConBridge"
 
